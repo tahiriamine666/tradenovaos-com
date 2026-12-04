@@ -131,7 +131,7 @@ describe('Weekly Outlook pair scoping', () => {
   const wk = () => { const d = new Date(); const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
   const area = () => screen.getByPlaceholderText('What is the main idea for this trading week?') as HTMLTextAreaElement;
   const openWeekly = async () => { const btn = await screen.findByRole('button', { name: 'Weekly Outlook' }); if (btn.getAttribute('aria-pressed') !== 'true') fireEvent.click(btn); await waitFor(() => area()); };
-  const toPair = async (name: string) => { fireEvent.click(screen.getByRole('button', { name })); await waitFor(() => expect(screen.getByRole('heading', { name: `Daily Plan — ${name}` })).toBeInTheDocument()); await waitFor(() => area()); };
+  const toPair = async (name: string) => { fireEvent.click(screen.getByRole('button', { name })); await waitFor(() => expect(screen.getByRole('heading', { name: `Weekly Outlook — ${name}` })).toBeInTheDocument()); await waitFor(() => area()); };
   const weeklyRows = () => [...fake.rows.values()].filter(r => r.table === 'trade_plan_checklists' && r.checklist_type === 'weekly_outlook');
   const seed = (account: string, pair: string, period: string, data: any) => fake.rows.set(`trade_plan_checklists|user-one|${account}|${period}|${pair}|weekly_outlook`, { table: 'trade_plan_checklists', user_id: 'user-one', account_key: account, pair, checklist_type: 'weekly_outlook', period_date: period, data });
 
@@ -189,14 +189,14 @@ describe('Weekly Outlook pair scoping', () => {
     render(<TradePlanV2 />); await openWeekly();
     fireEvent.change(screen.getByLabelText('Custom pair'), { target: { value: 'btc-usd' } });
     fireEvent.keyDown(screen.getByLabelText('Custom pair'), { key: 'Enter' });
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Daily Plan — BTCUSD' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Weekly Outlook — BTCUSD' })).toBeInTheDocument());
     await waitFor(() => area());
     fireEvent.change(area(), { target: { value: 'BTC story' } });
     fireEvent.click(screen.getByRole('button', { name: 'XAUUSD' }));
     // Typing while the switch is in flight belongs to the still-visible BTCUSD scope, never XAUUSD
     const maybe = screen.queryByPlaceholderText('What is the main idea for this trading week?');
     if (maybe) fireEvent.change(maybe, { target: { value: 'racing edit' } });
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Daily Plan — XAUUSD' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Weekly Outlook — XAUUSD' })).toBeInTheDocument());
     await waitFor(() => area());
     await waitFor(() => expect(area().value).toBe(''));
     expect(['BTC story', 'racing edit']).toContain(weeklyRows().find(r => r.pair === 'BTCUSD')!.data.mainIdea);
