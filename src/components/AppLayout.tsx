@@ -25,7 +25,7 @@ export const BASE_ITEMS = [
   { id: 'trades',    label: 'Trade Logs', icon: List },
   { id: 'analytics', label: 'Analytics',  icon: BarChart3 },
   { id: 'ai',        label: 'NOVA AI',    icon: Brain },
-  { id: 'plan',      label: 'Checklist',  icon: ClipboardCheck },
+  { id: 'plan',      label: 'Trade Plan',  icon: ClipboardCheck },
   { id: 'economic',  label: 'Economic',   icon: CalendarClock },
   { id: 'certificates', label: 'Certificates', icon: Award },
   { id: 'settings',  label: 'Settings',   icon: Settings },

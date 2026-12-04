@@ -531,7 +531,12 @@ async function loadWeekly(userId: string, accountKey: string, pair: string, week
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
-type Tab = 'weekly' | 'daily' | 'full';
+const PLAN_VIEWS = {
+  weekly: 'Weekly Outlook',
+  daily: 'Daily Plan',
+  full: 'Full View',
+} as const;
+type Tab = keyof typeof PLAN_VIEWS;
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 export default function TradePlanV2() {
@@ -873,7 +878,7 @@ export default function TradePlanV2() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className={label}>Trading Plan</p>
-          <h1 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Daily Plan — {pair}</h1>
+          <h1 className="mt-1 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{PLAN_VIEWS[tab]} — {pair}</h1>
           <div className="mt-2"><PairPicker pair={pair} onChange={choosePair} pairs={pairs} onAdd={addPair} /></div>
           <p className="mt-2 text-xs tracking-wide text-muted-foreground">{longDate(date)} · {activeAccount?.account_name || 'All Accounts / historical unassigned plans'}</p>
         </div>
@@ -924,9 +929,9 @@ export default function TradePlanV2() {
         <main className="min-w-0 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex max-w-full overflow-x-auto rounded-full border border-border/60 bg-card/60 p-1">
-              {([['weekly', 'Weekly Outlook'], ['daily', 'Daily Plan'], ['full', 'Full View']] as [Tab, string][]).map(([k, l]) => (
+              {(Object.keys(PLAN_VIEWS) as Tab[]).map((k) => (
                 <button key={k} type="button" onClick={async () => { if (await saveAll()) { setLayoutEdit(null); setTab(k); } }} aria-pressed={tab === k}
-                  className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium tracking-wide transition-all duration-300 sm:px-5 ${tab === k ? 'bg-foreground/[0.07] text-foreground ring-1 ring-primary/50' : 'text-muted-foreground hover:text-foreground'}`}>{l}</button>
+                  className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-medium tracking-wide transition-all duration-300 sm:px-5 ${tab === k ? 'bg-foreground/[0.07] text-foreground ring-1 ring-primary/50' : 'text-muted-foreground hover:text-foreground'}`}>{PLAN_VIEWS[k]}</button>
               ))}
             </div>
             {!loading && !loadError && (layoutEdit === tab ? (
