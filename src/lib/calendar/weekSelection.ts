@@ -9,3 +9,19 @@ export function weeklyReportAnchor(year: number, month: number, selectedWeekStar
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   return new Date(year, month, Math.min(today.getDate(), daysInMonth));
 }
+
+/** A selected calendar row covers only its visible days. The toolbar covers a full week. */
+export function weeklyReportBounds(anchor: Date, selection?: { start: number; end: number }) {
+  const year = anchor.getFullYear();
+  const month = anchor.getMonth();
+  if (selection) {
+    return {
+      start: new Date(year, month, selection.start),
+      end: new Date(year, month, selection.end),
+    };
+  }
+  const start = new Date(year, month, anchor.getDate() - anchor.getDay());
+  const end = new Date(start);
+  end.setDate(end.getDate() + 6);
+  return { start, end };
+}

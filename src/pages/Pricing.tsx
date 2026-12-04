@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, ChevronLeft, Minus } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -42,7 +43,11 @@ const COMPARE: { group: string; rows: [string, Cell, Cell][] }[] = [
 
 const CellView = ({ v }: { v: Cell }) =>
   typeof v === 'string' ? <span className="font-medium text-foreground">{v}</span>
-    : v ? <Check className="mx-auto h-4 w-4 text-primary" /> : <Minus className="mx-auto h-4 w-4 text-muted-foreground/50" />;
+    : <>
+      <span className="sr-only">{v ? 'Included' : 'Not included'}</span>
+      {v ? <Check aria-hidden="true" className="mx-auto h-4 w-4 text-primary" />
+        : <Minus aria-hidden="true" className="mx-auto h-4 w-4 text-muted-foreground/50" />}
+    </>;
 
 export default function Pricing() {
   const navigate = useNavigate();
@@ -114,8 +119,8 @@ export default function Pricing() {
             </tr></thead>
             <tbody>
               {COMPARE.map((g) => (
-                <>
-                  <tr key={g.group} className="border-b border-border/60"><td colSpan={3} className="bg-background px-5 pb-1.5 pt-4 text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">{g.group}</td></tr>
+                <Fragment key={g.group}>
+                  <tr className="border-b border-border/60"><td colSpan={3} className="bg-background px-5 pb-1.5 pt-4 text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">{g.group}</td></tr>
                   {g.rows.map(([f, a, b]) => (
                     <tr key={f} className="border-b border-border/40 last:border-0">
                       <td className="px-5 py-2.5 text-foreground/90">{f}</td>
@@ -123,7 +128,7 @@ export default function Pricing() {
                       <td className="px-5 py-2.5 text-center"><CellView v={b} /></td>
                     </tr>
                   ))}
-                </>
+                </Fragment>
               ))}
             </tbody>
           </table>

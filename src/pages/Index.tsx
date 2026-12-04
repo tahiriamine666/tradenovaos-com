@@ -361,7 +361,7 @@ function TradingCalendar({ dark }: { dark: boolean }) {
   const [loading, setLoading] = useState(true);
   const [reportPeriod, setReportPeriod] = useState<ReportPeriod | null>(null);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  const [selectedWeekStart, setSelectedWeekStart] = useState<number | null>(null);
+  const [selectedWeek, setSelectedWeek] = useState<{ start: number; end: number }>();
   const [detailDate, setDetailDate] = useState<Date | null>(null);
   const [journalDays, setJournalDays] = useState<Set<number>>(new Set());
 
@@ -493,7 +493,7 @@ function TradingCalendar({ dark }: { dark: boolean }) {
                 >
                   Daily
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => { setSelectedWeekStart(null); setReportPeriod("weekly"); }}>
+                <Button size="sm" variant="outline" onClick={() => { setSelectedWeek(undefined); setReportPeriod("weekly"); }}>
                   Weekly
                 </Button>
                 <Button size="sm" variant="outline" onClick={() => setReportPeriod("monthly")}>
@@ -589,16 +589,16 @@ function TradingCalendar({ dark }: { dark: boolean }) {
                       })}
                       <button
                         type="button"
-                        aria-pressed={selectedWeekStart === week.start}
+                        aria-pressed={selectedWeek?.start === week.start}
                         aria-label={`Open weekly report for ${monthShort} ${week.start}-${week.end}`}
                         onClick={() => {
-                          setSelectedWeekStart(week.start);
+                          setSelectedWeek({ start: week.start, end: week.end });
                           setReportPeriod("weekly");
                         }}
                         className={cx(
                           "rounded-lg border p-2 min-h-[86px] text-[10px] flex flex-col justify-center gap-0.5 text-left cursor-pointer tn-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                           week.trades ? "border-primary/30 bg-primary/10" : "border-border bg-muted/10",
-                          selectedWeekStart === week.start && "ring-1 ring-primary/60",
+                          selectedWeek?.start === week.start && "ring-1 ring-primary/60",
                         )}
                       >
                         <p className="font-semibold text-foreground text-[11px]">
@@ -710,14 +710,15 @@ function TradingCalendar({ dark }: { dark: boolean }) {
       />
       <TradingReportDialog
         period={reportPeriod}
+        weekSelection={selectedWeek}
         anchor={
           reportPeriod === "daily"
             ? new Date(year, month, selectedDay ?? 1)
             : reportPeriod === "weekly"
-              ? weeklyReportAnchor(year, month, selectedWeekStart)
+              ? weeklyReportAnchor(year, month, selectedWeek?.start ?? null)
               : new Date(year, month, Math.min(new Date().getDate(), daysInMonth))
         }
-        onClose={() => setReportPeriod(null)}
+        onClose={() => { setReportPeriod(null); setSelectedWeek(undefined); }}
       />
     </div>
   );

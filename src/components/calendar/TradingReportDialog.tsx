@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useActiveAccount } from '@/contexts/ActiveAccountContext';
+import { weeklyReportBounds } from '@/lib/calendar/weekSelection';
 import { cn } from '@/lib/utils';
 
 export type ReportPeriod = 'daily' | 'weekly' | 'monthly';
@@ -13,6 +14,7 @@ export type ReportPeriod = 'daily' | 'weekly' | 'monthly';
 interface Props {
   period: ReportPeriod | null;
   anchor: Date;
+  weekSelection?: { start: number; end: number };
   onClose: () => void;
 }
 
@@ -25,7 +27,7 @@ function toKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function rangeFor(period: ReportPeriod, anchor: Date): { start: Date; end: Date; label: string } {
+function rangeFor(period: ReportPeriod, anchor: Date, weekSelection?: Props['weekSelection']): { start: Date; end: Date; label: string } {
   const y = anchor.getFullYear();
   const m = anchor.getMonth();
   if (period === 'daily') {
@@ -33,8 +35,7 @@ function rangeFor(period: ReportPeriod, anchor: Date): { start: Date; end: Date;
     return { start: d, end: d, label: d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) };
   }
   if (period === 'weekly') {
-    const start = new Date(y, m, anchor.getDate() - anchor.getDay());
-    const end = new Date(y, m, start.getDate() + 6);
+    const { start, end } = weeklyReportBounds(anchor, weekSelection);
     return {
       start,
       end,
@@ -52,13 +53,13 @@ const TITLES: Record<ReportPeriod, string> = {
   monthly: 'Monthly Trading Report',
 };
 
-export default function TradingReportDialog({ period, anchor, onClose }: Props) {
+export default function TradingReportDialog({ period, anchor, weekSelection, onClose }: Props) {
   const { user } = useAuth();
   const { activeAccountId, version } = useActiveAccount();
   const [trades, setTrades] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const range = useMemo(() => (period ? rangeFor(period, anchor) : null), [period, anchor]);
+  const range = useMemo(() => (period ? rangeFor(period, anchor, weekSelection) : null), [period, anchor, weekSelection]);
 
   useEffect(() => {
     if (!user || !period || !range) return;
